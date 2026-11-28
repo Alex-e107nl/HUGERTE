@@ -6,15 +6,21 @@
  * HugeRTE WYSIWYG editor plugin - server-side content conversion.
  *
  * TinyMCE 4 (the old plugin) did its bbcode<->html bridging client-side via
- * AJAX (beforeSetContent / postProcess). TinyMCE 6/7 (HugeRTE) removed those
- * events, so the bridging now happens server-side here:
+ * AJAX (BeforeSetContent / PostProcess). Those events still fire in HugeRTE,
+ * but the bridging deliberately happens server-side here instead: one
+ * deterministic PHP conversion per form load and per save, with no client
+ * AJAX round-trip and no dependence on event order or browser state.
  *
  *  - toWYSIWYG(): DB -> editor.  Called by form_handler::bbarea() before the
- *    textarea is rendered. Converts stored [html]...[/html] / bbcode into the
- *    raw HTML the editor edits.
+ *    textarea is rendered. Runs the same core conversion the front end uses,
+ *    so stored content arrives as the raw HTML the editor edits: the
+ *    [html]...[/html] wrapper (what the bundled TinyMCE 4 saves, with Media
+ *    Manager pictures as embedded [img] bbcode) is stripped and the embedded
+ *    bbcodes become HTML; plain bbcode / text is fully converted.
  *  - toDB():      editor -> DB.  Called by e_parse::toDB() when a model saves a
- *    string field. Wraps the editor's raw HTML in [html]...[/html] so the
- *    frontend bbcode system treats it as HTML.
+ *    string field. Stores the editor's HTML unwrapped (the front end's
+ *    isHtml() check renders it as HTML), strips the empty <p> tags that
+ *    accumulate on every save/reopen cycle, and stores italic as <i>.
  *
  * Only active for post_html users (the editor only renders for them) and only
  * when hugerte is the selected WYSIWYG editor, so it never interferes with the
@@ -31,29 +37,6 @@ if (!defined('e107_INIT'))
  */
 class hugerte_parse
 {
-
-	/**
-	 * Plugin preferences.
-	 *
-	 * @var array
-	 */
-	private $plugPrefs = array();
-
-	/**
-	 * Core preferences.
-	 *
-	 * @var array
-	 */
-	private $corePrefs = array();
-
-	/**
-	 * Constructor.
-	 */
-	function __construct()
-	{
-		$this->plugPrefs = e107::getPlugConfig('hugerte')->getPref();
-		$this->corePrefs = e107::getPref();
-	}
 
 	/**
 	 * Whether HugeRTE is the currently selected WYSIWYG editor.
@@ -90,11 +73,14 @@ class hugerte_parse
 	/**
 	 * Whether the current user may post raw HTML (the editor only renders then).
 	 *
+	 * The same check form_handler::bbarea() performs around its toWYSIWYG()
+	 * call, with the core's own default for a missing pref.
+	 *
 	 * @return bool
 	 */
 	private function userPostsHtml()
 	{
-		return check_class($this->corePrefs['post_html']);
+		return check_class(e107::getConfig()->get('post_html', e_UC_MAINADMIN));
 	}
 
 	/**
@@ -136,28 +122,27 @@ class hugerte_parse
 		// Decode the asElementContent() encoding to inspect the real content.
 		$content = htmlspecialchars_decode($text, ENT_QUOTES);
 
-		// Content wrapped in [html]...[/html]: strip the wrapper, return inner HTML.
-		if (strpos($content, '[html]') !== false)
-		{
-			$content = preg_replace('/\[\/?html\]/', '', $content);
-			$content = str_replace('{e_BASE}', e_HTTP, $content);
-			$content = preg_replace('/<!--(.*)-->/Uis', '', $content);
-			if (empty($content))
-			{
-				$content = '&nbsp;';
-			}
-			return $this->encodeForTextarea($content);
-		}
-
-		// Content is already pure HTML (saved by the WYSIWYG editor).
-		// Return it directly — do NOT run the BBCode-to-HTML pipeline,
-		// which would mangle real HTML tags and insert <p>&nbsp;</p> / <br>
-		// for every newline.
+		// HTML content, stored either unwrapped (what this plugin's toDB()
+		// saves) or wrapped in [html]...[/html] (what the bundled TinyMCE 4
+		// saves, with Media Manager pictures as embedded [img] bbcode).
+		// isHtml() is true for both forms, so one branch covers them.
 		if ($tp->isHtml($content) === true)
 		{
+			// Run the same core conversion the front end uses on display: the
+			// [html] wrapper is stripped, embedded bbcodes such as [img]
+			// become HTML and {e_*} constants resolve. isHtml content is
+			// converted with the nobreak flag, so real HTML tags are not
+			// mangled - verified byte-identical for content this plugin
+			// itself saves. Returning the content as-is would leave the
+			// embedded [img] bbcode as raw text in the editor.
+			$content = $tp->toHTML($content, true, 'WYSIWYG');
+			$content = str_replace(array('<!-- bbcode-html-start -->', '<!-- bbcode-html-end -->', '[html]', '[/html]'), '', $content);
+			$content = $tp->parseBBTags($content, true); // parse the <bbcode> tag so we see the HTML equivalent while editing
+			$content = e107::getBB()->parseBBCodes($content);
+			$content = $this->convertGlyphs($content);
 			$content = str_replace('{e_BASE}', e_HTTP, $content);
 			$content = preg_replace('/<!--(.*)-->/Uis', '', $content);
-			if (empty($content))
+			if ($content === '' || $content === null)
 			{
 				$content = '&nbsp;';
 			}
@@ -170,13 +155,40 @@ class hugerte_parse
 		$content = str_replace('{e_BASE}', e_HTTP, $content);
 		$content = $tp->parseBBTags($content, true);
 		$content = e107::getBB()->parseBBCodes($content);
+		$content = $this->convertGlyphs($content);
 		$content = htmlspecialchars_decode($content);
 		$content = preg_replace('/<!--(.*)-->/Uis', '', $content);
-		if (empty($content))
+		if ($content === '' || $content === null)
 		{
 			$content = '&nbsp;';
 		}
 		return $this->encodeForTextarea($content);
+	}
+
+	/**
+	 * Convert [glyph] and [icon] bbcode to Font Awesome HTML.
+	 *
+	 * The core e107 parser does not handle these in WYSIWYG mode - they are
+	 * normally resolved at front-end render time. In the editor we need the
+	 * actual markup so the icon is visible while editing. Same conversion as
+	 * plugins/e107/parser.php.
+	 *
+	 * @param string $text
+	 * @return string
+	 */
+	private function convertGlyphs($text)
+	{
+		$tp = e107::getParser();
+
+		return preg_replace_callback('/\[(glyph|icon)\]([^\[\]]+)\[\/\1\]/', function ($m) use ($tp) {
+			$glyphName = $m[2];
+			if (substr($glyphName, -6) !== '.glyph')
+			{
+				$glyphName .= '.glyph';
+			}
+			$result = $tp->toGlyph($glyphName, '');
+			return ($result !== false && $result !== '') ? $result : $m[0];
+		}, $text);
 	}
 
 	/**
@@ -194,7 +206,10 @@ class hugerte_parse
 	}
 
 	/**
-	 * Editor -> DB. Wrap the editor's raw HTML in [html]...[/html].
+	 * Editor -> DB. Clean up the editor's raw HTML for storage.
+	 *
+	 * The HTML is stored unwrapped on purpose: the front end's isHtml() check
+	 * renders unwrapped HTML as HTML, so no [html]...[/html] wrapper is needed.
 	 *
 	 * @param string $text   Sanitized HTML from the editor.
 	 * @param array  $param  'type' => input type, 'field' => field name,
@@ -208,14 +223,15 @@ class hugerte_parse
 			return $text;
 		}
 
-		// No [html]...[/html] wrapping (see toWYSIWYG for rationale).
-		//
 		// Strip empty <p> variants that accumulate from TinyMCE 6/7's forced
 		// root-block behaviour. Each save/reopen cycle adds another
 		// <p>&nbsp;</p> because the editor ensures the body ends with a block
 		// element for cursor placement. Without this cleanup the tags grow
-		// unbounded (61+ observed after a handful of edits).
-		$text = preg_replace('/<p[^>]*>\s*(?:&nbsp;|<br\s*\/?>)?\s*<\/p>\s*/i', '', $text);
+		// unbounded (61+ observed after a handful of edits). The /u flag makes
+		// \s also match a literal U+00A0 no-break space, the blank-paragraph
+		// filler the bundled TinyMCE 4 stores, in case the editor passes it
+		// through.
+		$text = preg_replace('/<p[^>]*>\s*(?:&nbsp;|<br\s*\/?>)?\s*<\/p>\s*/iu', '', $text);
 
 		// Convert <em> to <i> (user preference: italic = <i> not <em>).
 		// TinyMCE 6/7 schema aliases <i> to <em> during parse AND the

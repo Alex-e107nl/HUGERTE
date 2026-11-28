@@ -45,8 +45,8 @@ the old plugin, adapted to the TinyMCE 6/7 API and e107 2.x core:
 - **BBCode toggle** — one button switches between the WYSIWYG editor and a plain
   BBCode editing panel with quick-insert buttons (bold, italic, link, image, quote,
   glyph, code, spoiler, table, …)
-- **Dark mode** — automatically uses the `oxide-dark` skin when the site is in dark
-  mode (`data-bs-theme="dark"`) or the OS prefers dark
+- **Dark mode** - follows the e107 admin theme switch (`data-bs-theme="dark"`); the
+  machine's color scheme is deliberately not consulted
 - **Safe content round-trip** — content survives e107's `cleanHtml()` sanitization:
   - *Strikethrough* is stored as `<span style="text-decoration:line-through">`
     (e107 strips `<s>` **and its text** — the span form is identical visually)
@@ -92,9 +92,13 @@ the old plugin, adapted to the TinyMCE 6/7 API and e107 2.x core:
    - The setup class (`hugerte_setup.php`) registers the plugin in the core
      `e_parse_list` preference automatically.
 
-3. **Select the editor**:
-   - *Admin → Site Settings* → **WYSIWYG Editor** → choose **HugeRTE** → save
-   - (The `default` keyword in `plugin.xml` also prepends it to the editor list.)
+3. **Enable the WYSIWYG editor** (Site Settings has an on/off switch only, no
+   per-editor choice):
+   - *Admin → Site Settings* → **WYSIWYG Editor** → switch it **on** → save
+   - The core activates the **first** editor in its `wysiwyg_list` preference.
+     Both this plugin and the bundled `tinymce4` plugin declare the `default`
+     keyword, and with both installed the core lists `tinymce4` first - so this
+     plugin becomes the active editor only after step 6 uninstalls `tinymce4`.
 
 4. **Configure** (optional):
    - *Admin → Plugins → Hugerte → Configure* — set the 5 plugin prefs and use the
