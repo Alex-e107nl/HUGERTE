@@ -7,7 +7,7 @@
  * GNU General Public License (http://www.gnu.org/licenses/gpl.txt)
  */
 
-if(empty($_POST['content']) && empty($_GET['debug']) && !defined('TINYMCE_DEBUG') && !defined('TINYMCE_UNIT_TEST'))
+if(empty($_POST['content']) && empty($_FILES['file']) && empty($_GET['debug']) && !defined('TINYMCE_DEBUG') && !defined('TINYMCE_UNIT_TEST'))
 {
 	header('Content-Length: 0');
 	exit;
@@ -35,11 +35,14 @@ if(!defined('TINYMCE_DEBUG') && !defined('TINYMCE_UNIT_TEST'))
 /**
  * BBCode <-> HTML bridge for the HugeRTE editor.
  *
- * Two modes (selected via the 'mode' POST parameter):
+ * Three modes (selected via the 'mode' POST parameter):
  *   - tohtml:   stored BBCode/HTML -> the raw HTML the editor edits.
  *               Used by the media-manager iframe insert and the BBCode toggle.
  *   - tobbcode: editor HTML -> stored BBCode ([html]...[/html] wrap).
  *               Used by the BBCode toggle on the way back to the editor.
+ *   - uploadimage: image upload for the editor's image pipeline (the
+ *               image dialog's Upload tab, pasted and dropped images).
+ *               Detected by the multipart 'file' field; answers JSON.
  *
  * This endpoint is only reachable by users who may post HTML
  * (see wysiwyg::isAllowed()), so the HTML it echoes back is always
@@ -57,6 +60,13 @@ class e107HugerteParser
 		$_POST['content'] = isset($_POST['content']) ? $_POST['content'] : '';
 
 		$html = '';
+
+		// Image upload: separate pipeline (multipart file in, JSON out).
+		if(!empty($_FILES['file']) || $mode === 'uploadimage')
+		{
+			$this->uploadImage();
+			return;
+		}
 
 		if(!empty($_GET['debug']) && getperms('0'))
 		{
@@ -93,7 +103,141 @@ TEMPL;
 	}
 
 
+	/**
+	 * Image upload endpoint for the editor's image pipeline.
+	 *
+	 * HugeRTE's image dialog (the Upload tab, and the local-file browse
+	 * of the URL tab) plus pasted and dropped images (automatic_uploads
+	 * is on by default) POST the file here as multipart form-data with
+	 * the field name 'file'. The editor's transport expects the stored
+	 * URL as JSON: {"location": "<url>"}.
+	 *
+	 * The file is stored in the e107 Media Manager (e_media::importFile,
+	 * the same store the media dialog uses) and answered back as a full
+	 * absolute URL, so e107's cleanHtml() lets it through untouched on
+	 * save. Without this endpoint the editor inlines images as base64
+	 * data URIs, and cleanHtml() rewrites a data:image src to
+	 * '#---sanitized---#'.
+	 */
+	function uploadImage()
+	{
+		header('Content-Type: application/json; charset=UTF-8');
+
+		$fail = function ($message, $code = 400)
+		{
+			http_response_code($code);
+			echo json_encode(array('location' => '', 'error' => $message));
+			exit;
+		};
+
+		if (empty($_FILES['file']) || !is_array($_FILES['file']))
+		{
+			$fail('No file received.');
+		}
+
+		$file = $_FILES['file'];
+
+		if ($file['error'] !== UPLOAD_ERR_OK)
+		{
+			$fail('Upload failed (error code ' . (int) $file['error'] . ').');
+		}
+
+		// 2 MB cap: these are editor images, not file attachments.
+		if ($file['size'] > 2 * 1024 * 1024)
+		{
+			$fail('Image is larger than 2 MB.', 413);
+		}
+
+		// Trust the bytes, not the client: the file must really be one
+		// of the image types the Media Manager stores.
+		$info = @getimagesize($file['tmp_name']);
+		if ($info === false)
+		{
+			$fail('File is not a valid image.');
+		}
+
+		$typeToExt = array(
+			IMAGETYPE_JPEG => 'jpg',
+			IMAGETYPE_PNG  => 'png',
+			IMAGETYPE_GIF  => 'gif',
+			IMAGETYPE_WEBP => 'webp',
+		);
+		$ext = varset($typeToExt[$info[2]]);
+		if ($ext === null)
+		{
+			$fail('Image type not allowed (use JPEG, PNG, GIF or WebP).');
+		}
+
+		// Sanitise the client file name (same rule as the core upload
+		// handler) and pin the extension to the detected type.
+		$base = preg_replace('/\.[^.]*$/', '', basename($file['name']));
+		$base = preg_replace('/[^\w\.\-]+/', '_', $base);
+		if ($base === '' || $base === null)
+		{
+			$base = 'image';
+		}
+
+		if (!is_dir(e_IMPORT))
+		{
+			@mkdir(e_IMPORT, 0755, true);
+		}
+
+		// Unique target inside the import dir.
+		$target = e_IMPORT . $base . '.' . $ext;
+		$count  = 1;
+		while (file_exists($target))
+		{
+			$target = e_IMPORT . $base . '_' . $count . '.' . $ext;
+			$count++;
+		}
+
+		if (!move_uploaded_file($file['tmp_name'], $target))
+		{
+			$fail('Could not store the uploaded file.', 500);
+		}
+
+		$media    = new e_media();
+		$mediaUrl = $media->importFile(basename($target), '');
+
+		if ($mediaUrl === false || $mediaUrl === '')
+		{
+			@unlink($target);
+			$fail('Media Manager import failed.', 500);
+		}
+
+		// Public URL of the stored image.
+		//
+		// e107 derives the e_*_ABS constants from the entry script's URL
+		// depth, and this endpoint is a file executed directly inside the
+		// plugin folder, so e_MEDIA_IMAGE_ABS would point into the plugin
+		// folder and replaceConstants(..., 'full') would build a dead URL.
+		// Build it from parts that are always correct instead: the site's
+		// base URL plus the media path relative to the site root.
+		$mediaPath = str_replace('{e_MEDIA_IMAGE}', '', $mediaUrl);
+		$mediaRel  = e_MEDIA_IMAGE;
+		if (strpos($mediaRel, '/') !== 0 && !preg_match('/^[a-zA-Z]:/', $mediaRel))
+		{
+			// Standard install: the media tree lives under the site root.
+			$base = rtrim(e107::getPref('siteurl'), '/');
+			if ($base === '')
+			{
+				$base = SITEURLBASE;
+			}
+			$location = $base . '/' . ltrim($mediaRel, './\\') . ltrim($mediaPath, '/');
+		}
+		else
+		{
+			// Media configured as an absolute server path - defer to e107.
+			$tp = e107::getParser();
+			$location = $tp->replaceConstants($mediaUrl, 'full');
+		}
+
+		echo json_encode(array('location' => $location));
+	}
+
+
 	public function toHTML($content)
+
 	{
 		$tp = e107::getParser();
 		$fa = e107::getTheme()->getFontAwesome(); // get the frontend theme's fontawesome version.

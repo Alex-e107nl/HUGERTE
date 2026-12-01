@@ -326,6 +326,15 @@ class wysiwyg
 		$ret['max_height'] = 850;
 		$ret['autoresize_bottom_margin'] = 0;
 
+		// Image upload target: the image dialog's Upload tab and every
+		// pasted or dropped image (automatic_uploads is on by default)
+		// POST the file to this endpoint, which stores it in the Media
+		// Manager and answers with the stored URL. Without an upload
+		// target the editor inlines images as base64 data URIs, and
+		// e107's cleanHtml() rewrites a data:image src to
+		// '#---sanitized---#' on save, leaving a dead image for readers.
+		$ret['images_upload_url'] = e_PLUGIN_ABS . 'hugerte/plugins/e107/parser.php';
+
 		// Emoticons: built-in emoticons plugin in "images" mode, fed by the e107
 		// emote configuration (same source as the old tinymce4 smileys plugin, so
 		// changes made by the emoticons plugin are picked up automatically).

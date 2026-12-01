@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<e107Plugin name="Hugerte" version="1.0" date="2026-11-21" compatibility="2.0" installRequired="true">
+<e107Plugin name="Hugerte" version="1.2" date="2026-12-01" compatibility="2.0" installRequired="true">
 	<author name="e107 Inc." url="https://e107.org" />
 	<description>HugeRTE WYSIWYG editor (TinyMCE 6/7 API) - replacement for the outdated tinymce4 plugin</description>
 	<category>misc</category>

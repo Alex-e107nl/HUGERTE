@@ -42,6 +42,9 @@ the old plugin, adapted to the TinyMCE 6/7 API and e107 2.x core:
   (theme overridable, back-compatible with `THEME/templates/tinymce/*.xml`)
 - **e107 Media Manager integration** — toolbar buttons for **image / video / glyph**
   open a sized, scrollbar-free, responsive dialog and insert at the caret via `postMessage`
+- **Image uploads** - pasted, dropped, or dialog-uploaded images are stored in
+  the e107 Media Manager and the stored URL lands in the content (a base64 data
+  URI would be rewritten to `#---sanitized---#` by e107's `cleanHtml()` on save)
 - **BBCode toggle** — one button switches between the WYSIWYG editor and a plain
   BBCode editing panel with quick-insert buttons (bold, italic, link, image, quote,
   glyph, code, spoiler, table, …)
@@ -225,7 +228,7 @@ and point its URL via the same mechanism the `e107` plugin uses
 | Endpoint | Method | Purpose |
 |---|---|---|
 | `wysiwyg.php` | GET | Emits the `hugerte.init({...})` configuration (gzip/minified; readable when `perm 0`) |
-| `plugins/e107/parser.php` | POST | BBCode↔HTML bridge. Params: `mode=tohtml\|tobbcode`, `content=<html/bbcode>`. Auth: `wysiwyg::isAllowed()` |
+| `plugins/e107/parser.php` | POST | BBCode↔HTML bridge. Params: `mode=tohtml\|tobbcode`, `content=<html/bbcode>`, or a multipart `file` upload (`mode=uploadimage`, answers JSON). Auth: `wysiwyg::isAllowed()` |
 | `plugins/e107/mediamanager.php` | GET | Auth gate (`USER` + `post_html`), redirects to `e_ADMIN_ABS image.php?mode=main&action=dialog&for=<category>&iframe=1&bbcode=img\|video\|glyph` |
 | `plugins/e107/emotes.php` | GET | Serves `hugerte.Resource.add('hugerte.plugins.emoticons', ...)` with the active e107 emote pack |
 | `admin_config.php` | GET | Admin dispatcher: prefs UI + live editor preview |
@@ -325,6 +328,16 @@ e107_plugins/hugerte/
    listeners (no `onAction`).
 
 ## Changelog
+
+- **1.2** (2026-12-01) → The "Powered by HugeRTE" status bar link is now
+  re-applied continuously with a MutationObserver, fixing the admin area where
+  the status bar re-renders after the one-shot init fix; image upload pipeline
+  verified working in production.
+
+- **1.1** (2026-11-30) — Image uploads for the editor's image pipeline (paste / drop /
+  dialog Upload tab) are stored in the e107 Media Manager, replacing the base64
+  data URI that e107's `cleanHtml()` rewrites to `#---sanitized---#` on save;
+  the "Powered by HugeRTE" status bar link now points to hugerte.org.
 
 - **1.0** (2026-11-21 → 2026-11-24) — Initial release: HugeRTE 1.0.15 integration,
   media-manager dialogs, BBCode toggle, strikethrough/italic/glyph save fixes,

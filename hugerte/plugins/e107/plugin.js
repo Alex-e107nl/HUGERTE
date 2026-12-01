@@ -91,6 +91,30 @@
 
 
 		// ------------------------------------------------------------------
+		// "POWERED BY HUGERTE" STATUS BAR LINK
+		//
+		// The dist build ships a long UTM URL (hugerte.org/powered-by-
+		// hugerte?utm_campaign=...). Rewrite it to the plain homepage.
+		// Done here - not in the dist files - so an upgrade of the
+		// hugerte/ folder keeps working. A MutationObserver keeps the
+		// link fixed if the status bar re-renders later - a one-shot
+		// init-only fix was not enough in the admin area.
+		// ------------------------------------------------------------------
+		var fixBrandingLink = function () {
+			var link = editor.editorContainer.querySelector('.tox-statusbar__branding a');
+			if (link) { link.setAttribute('href', 'https://hugerte.org'); }
+		};
+		editor.on('init', function () {
+			fixBrandingLink();
+			if (typeof MutationObserver !== 'undefined') {
+				var brandingObserver = new MutationObserver(fixBrandingLink);
+				brandingObserver.observe(editor.editorContainer, { childList: true, subtree: true });
+				editor.on('remove', function () { brandingObserver.disconnect(); });
+			}
+		});
+
+
+		// ------------------------------------------------------------------
 		// ADMIN THEME SYNC (day/night) for the edit area + UI skin
 		//
 		// e107's etabler admin theme is the ONLY theme source: its
