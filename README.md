@@ -2,7 +2,7 @@
 
 **An installable e107 2.x plugin that replaces the outdated, insecure `tinymce4` plugin with [HugeRTE](https://hugerte.org) — the free, MIT-licensed fork of TinyMCE (TinyMCE 6/7 API).**
 
-[![e107](https://img.shields.io/badge/e107-2.x-7b4f9e)](https://e107.org)
+[![e107](https://img.shields.io/badge/e107-2.4.x-7b4f9e)](https://e107.org)
 [![Plugin version](https://img.shields.io/badge/plugin-1.0-blue)](plugin.xml)
 [![HugeRTE](https://img.shields.io/badge/HugeRTE-1.0.15-orange)](https://github.com/hugerte/hugerte)
 [![License: GPL](https://img.shields.io/badge/plugin-license-GPLv3-green.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
