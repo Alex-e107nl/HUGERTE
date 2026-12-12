@@ -329,6 +329,15 @@ e107_plugins/hugerte/
 
 ## Changelog
 
+- **1.3** (2026-12-11) → AI assistant: new "AI" toolbar button opens a chat
+  sidebar connected to a local OpenAI-compatible server (Ollama or
+  LM Studio, admin-configured endpoint). The sidebar calls a
+  same-origin proxy (`plugins/ai/ai.php`), so there is no CORS and no
+  mixed content in admin or front end. Model dropdown (auto-filled),
+  "use selection", insert/copy actions, offline state when the server
+  is not running, day/night aware. Sidebar labels follow the admin language (English by default, Dutch included; more languages can be added via the editor language files in `langs/`). The optional API key is sent as a Bearer token from the server and never reaches the browser - it enables subscription APIs (OpenAI, OpenRouter, etc.) and authenticated LM Studio servers. Settings on the admin config page
+  (endpoint, model, API key, system prompt, on/off).
+
 - **1.2** (2026-12-01) → The "Powered by HugeRTE" status bar link is now
   re-applied continuously with a MutationObserver, fixing the admin area where
   the status bar re-renders after the one-shot init fix; image upload pipeline

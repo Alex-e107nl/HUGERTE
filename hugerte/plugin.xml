@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<e107Plugin name="Hugerte" version="1.2" date="2026-12-01" compatibility="2.0" installRequired="true">
+<e107Plugin name="Hugerte" version="1.3" date="2026-12-11" compatibility="2.0" installRequired="true">
 	<author name="e107 Inc." url="https://e107.org" />
 	<description>HugeRTE WYSIWYG editor (TinyMCE 6/7 API) - replacement for the outdated tinymce4 plugin</description>
 	<category>misc</category>
@@ -17,5 +17,10 @@
         <pref name="visualblocks">1</pref>
         <pref name="use_theme_style">0</pref>
         <pref name="code_highlight_class">prettyprint linenums</pref>
+        <pref name="ai_enabled">1</pref>
+        <pref name="ai_endpoint">http://127.0.0.1:11434/v1</pref>
+        <pref name="ai_model"></pref>
+        <pref name="ai_api_key"></pref>
+        <pref name="ai_system">Je bent een hulpvolle schrijvingsassistent. Antwoord in dezelfde taal als de vraag van de gebruiker.</pref>
     </pluginPrefs>
 </e107Plugin>

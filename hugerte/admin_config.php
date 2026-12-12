@@ -61,6 +61,11 @@ $result = e107::lan('hugerte', true);
 			'visualblocks'          => array('title' => HUGERTE_ALAN_4, 'type'=>'boolean', 'data' => 'int','help'=> HUGERTE_ALAN_5),
 			'use_theme_style'       => array('title' => HUGERTE_ALAN_7, 'type'=>'boolean', 'data' => 'int','help'=> HUGERTE_ALAN_8),
 			'code_highlight_class'  => array('title' => HUGERTE_ALAN_6, 'type'=>'text', 'data' => 'str','help'=> ''),
+			'ai_enabled'            => array('title' => HUGERTE_ALAN_9,  'type'=>'boolean',  'data' => 'int','help'=> HUGERTE_ALAN_10),
+			'ai_endpoint'           => array('title' => HUGERTE_ALAN_11, 'type'=>'text',     'data' => 'str','help'=> HUGERTE_ALAN_12),
+			'ai_model'              => array('title' => HUGERTE_ALAN_13, 'type'=>'text',     'data' => 'str','help'=> HUGERTE_ALAN_14),
+			'ai_api_key'            => array('title' => HUGERTE_ALAN_17, 'type'=>'text',     'data' => 'str','help'=> HUGERTE_ALAN_18),
+			'ai_system'             => array('title' => HUGERTE_ALAN_15, 'type'=>'textarea', 'data' => 'str','help'=> HUGERTE_ALAN_16),
 		);
 
 

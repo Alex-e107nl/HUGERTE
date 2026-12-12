@@ -34,6 +34,25 @@ class wysiwyg
 		// machine's color scheme is deliberately ignored - the editor
 		// mirrors the admin, nothing else.
 		$text .= "window.__hugerte_dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';\n\n";
+
+		// AI assistant: the sidebar talks to the same-origin proxy
+		// (plugins/ai/ai.php). Only emitted when the feature is enabled in
+		// the admin settings. The endpoint and system prompt stay
+		// server-side (the proxy reads them from the prefs).
+		//
+		// varset() defaults mirror the plugin.xml <pluginPrefs>: the plugin
+		// manager does not sync new pluginPrefs on a plain 'update', so the
+		// feature must work even before the admin saves the settings form.
+		$aiPref = e107::pref('hugerte');
+		$aiEnabled = !empty(varset($aiPref['ai_enabled'], 1)) && !empty(varset($aiPref['ai_endpoint'], 'http://127.0.0.1:11434/v1'));
+		if($aiEnabled)
+		{
+			$text .= "window.__hugerte_ai = " . json_encode(array(
+				'api'   => e_PLUGIN_ABS.'hugerte/plugins/ai/ai.php',
+				'model' => (string) varset($aiPref['ai_model'], ''),
+			), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ";\n\n";
+		}
+
 		$text .= "hugerte.init({\n";
 
 		$text .= $this->config;
@@ -310,6 +329,36 @@ class wysiwyg
 		if(!empty($tPref['visualblocks']))
 		{
 			$ret['visualblocks_default_state']	= true;
+		}
+
+		// AI assistant: WHICH editor user classes get the AI button is decided
+		// per template, the standard e107 way - a template declares it by
+		// listing 'ai' in its <external_plugins> and 'hugerte-ai' in its
+		// <toolbar> (see templates/*.xml). The plugin prefs are the global
+		// master switch on top: when AI is disabled, or no endpoint is set,
+		// any template-declared 'ai' / 'hugerte-ai' is stripped here, so the
+		// plugin JS is not even downloaded and nothing leaks.
+		// varset() defaults mirror the plugin.xml <pluginPrefs> (a plain
+		// plugin 'update' does not sync new pluginPrefs into the DB).
+		$aiEnabled = !empty(varset($tPref['ai_enabled'], 1)) && !empty(varset($tPref['ai_endpoint'], 'http://127.0.0.1:11434/v1'));
+
+		if(!$aiEnabled && isset($ret['external_plugins']))
+		{
+			$exts = array();
+			foreach(explode(' ', $ret['external_plugins']) as $ext)
+			{
+				if($ext !== '' && $ext !== 'ai')
+				{
+					$exts[] = $ext;
+				}
+			}
+			$ret['external_plugins'] = implode(' ', $exts);
+		}
+
+		if(!$aiEnabled && isset($ret['toolbar']) && is_string($ret['toolbar']) && strpos($ret['toolbar'], 'hugerte-ai') !== false)
+		{
+			$parts = array_filter(array_map('trim', explode('|', $ret['toolbar'])), function($p){ return $p !== 'hugerte-ai'; });
+			$ret['toolbar'] = implode(' | ', $parts);
 		}
 
 		$ret['autosave_ask_before_unload'] = true;
