@@ -2,7 +2,7 @@
 
 **An installable e107 2.x plugin that replaces the outdated, insecure `tinymce4` plugin with [HugeRTE](https://hugerte.org) — the free, MIT-licensed fork of TinyMCE (TinyMCE 6/7 API).**
 
-[![e107](https://img.shields.io/badge/e107-2.4.x-7b4f9e)](https://e107.org)
+[![e107](https://img.shields.io/badge/e107-2.x-7b4f9e)](https://e107.org)
 [![Plugin version](https://img.shields.io/badge/plugin-1.0-blue)](plugin.xml)
 [![HugeRTE](https://img.shields.io/badge/HugeRTE-1.0.15-orange)](https://github.com/hugerte/hugerte)
 [![License: GPL](https://img.shields.io/badge/plugin-license-GPLv3-green.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
@@ -328,6 +328,17 @@ e107_plugins/hugerte/
    listeners (no `onAction`).
 
 ## Changelog
+
+- **1.4** (2026-12-12) → Download picker: new download toolbar button opens a dialog listing the download categories and files of the e107 download plugin that the current visitor may download (class-filtered server-side, plugins/download/files.php). Clicking a file inserts a link to the official /download/get/<id>/<sef> request URL labelled with the plain file name - all download access checks, limits and counters still run at click time, so inserted links can never bypass permissions. Enabled per template (admin + main admin by default) via <external_plugins>download</external_plugins> + hugerte-download in the toolbar. Format menu icons fixed for the TinyMCE 7 icon pack names (strike-through, sourcecode, align-*); removed empty icon placeholders that rendered the fallback icon.
+
+- **1.3** (2026-12-11) → AI assistant: new "AI" toolbar button opens a chat
+  sidebar connected to a local OpenAI-compatible server (Ollama or
+  LM Studio, admin-configured endpoint). The sidebar calls a
+  same-origin proxy (`plugins/ai/ai.php`), so there is no CORS and no
+  mixed content in admin or front end. Model dropdown (auto-filled),
+  "use selection", insert/copy actions, offline state when the server
+  is not running, day/night aware. Sidebar labels follow the admin language (English by default, Dutch included; more languages can be added via the editor language files in `langs/`). The optional API key is sent as a Bearer token from the server and never reaches the browser - it enables subscription APIs (OpenAI, OpenRouter, etc.) and authenticated LM Studio servers. Settings on the admin config page
+  (endpoint, model, API key, system prompt, on/off).
 
 - **1.2** (2026-12-01) → The "Powered by HugeRTE" status bar link is now
   re-applied continuously with a MutationObserver, fixing the admin area where

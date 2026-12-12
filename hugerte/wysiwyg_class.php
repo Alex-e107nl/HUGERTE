@@ -53,6 +53,14 @@ class wysiwyg
 			), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ";\n\n";
 		}
 
+		// Download picker: same-origin endpoint that serves the class-filtered
+		// list of download files (plugins/download/files.php). Always emitted;
+		// whether the button shows is decided by the template
+		// (<external_plugins>download</external_plugins> + hugerte-download).
+		$text .= "window.__hugerte_download = " . json_encode(array(
+			'api' => e_PLUGIN_ABS.'hugerte/plugins/download/files.php',
+		)) . ";\n\n";
+
 		$text .= "hugerte.init({\n";
 
 		$text .= $this->config;
@@ -413,11 +421,11 @@ class wysiwyg
                     {title: 'Bold', inline: 'b', icon: 'bold'},
                     {title: 'Italic', inline: 'em', icon: 'italic'},
                     {title: 'Underline', inline: 'span', styles : {textDecoration : 'underline'}, icon: 'underline'},
-                    {title: 'Strikethrough', inline: 'span', styles : {textDecoration : 'line-through'}, icon: 'strikethrough'},
+                    {title: 'Strikethrough', inline: 'span', styles : {textDecoration : 'line-through'}, icon: 'strike-through'},
                     {title: 'Superscript', inline: 'sup', icon: 'superscript'},
                     {title: 'Subscript', inline: 'sub', icon: 'subscript'},
-                    {title: 'Code', inline: 'code', icon: 'code'},
-                    {title: 'Small', inline: 'small', icon: ''},
+                    {title: 'Code', inline: 'code', icon: 'sourcecode'},
+                    {title: 'Small', inline: 'small'},
                 ]},
 
                 {title: 'Blocks', items: [
@@ -437,14 +445,14 @@ class wysiwyg
                 ]},
 
                 {title: 'Alignment', items: [
-                    {title: 'Left', block: 'div', classes: 'text-left',  icon: 'alignleft'},
-                    {title: 'Center', block: 'div',classes: 'text-center', icon: 'aligncenter'},
-                    {title: 'Right', block: 'div', classes: 'text-right',  icon: 'alignright'},
-                    {title: 'Justify', block: 'div', classes: 'text-justify', icon: 'alignjustify'},
-                    {title: 'No Text-Wrap', block: 'div', classes: 'text-nowrap', icon: ''},
+                    {title: 'Left', block: 'div', classes: 'text-left',  icon: 'align-left'},
+                    {title: 'Center', block: 'div',classes: 'text-center', icon: 'align-center'},
+                    {title: 'Right', block: 'div', classes: 'text-right',  icon: 'align-right'},
+                    {title: 'Justify', block: 'div', classes: 'text-justify', icon: 'align-justify'},
+                    {title: 'No Text-Wrap', block: 'div', classes: 'text-nowrap'},
                     {title: 'Clear Float', block: 'div', classes: 'clearfix'},
-                    {title: 'Image Left', selector: 'img', classes: 'bbcode-img-left',  icon: 'alignleft'},
-                    {title: 'Image Right', selector: 'img', classes: 'bbcode-img-right', icon: 'alignright'}
+                    {title: 'Image Left', selector: 'img', classes: 'bbcode-img-left',  icon: 'align-left'},
+                    {title: 'Image Right', selector: 'img', classes: 'bbcode-img-right', icon: 'align-right'}
 
                 ]},
 
