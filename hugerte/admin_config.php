@@ -52,6 +52,11 @@ $result = e107::lan('hugerte', true);
 		protected $pluginTitle		= 'HugeRTE';
 		protected $pluginName		= 'hugerte';
 
+		// The AI API key is a secret: it is never printed on the settings
+		// page. The field shows this mask instead; posting the mask back
+		// means "keep the stored key", clearing the field removes it.
+		const API_KEY_MASK = '****************';
+
 
 
 
@@ -75,12 +80,73 @@ $result = e107::lan('hugerte', true);
 			return e107::getForm()->bbarea('preview');
 
 		}
+
+
+		/**
+		 * Prefs save hook (e_admin_ui::PrefsSaveTrigger).
+		 *
+		 * The API key field never contains the real key, so a posted value
+		 * of exactly the mask means "unchanged" - keep whatever is stored.
+		 * An empty field means the admin removed the key on purpose.
+		 * Anything else is a new key and is stored as typed.
+		 */
+		public function beforePrefsSave($new_data, $old_data)
+		{
+			if(isset($new_data['ai_api_key']))
+			{
+				$new_data['ai_api_key'] = trim((string) $new_data['ai_api_key']);
+
+				if($new_data['ai_api_key'] === self::API_KEY_MASK)
+				{
+					// Keep the stored key. Read it from the same pref source
+					// the proxy and getSettings() use, never from the posted
+					// form (which only ever contains the mask).
+					$prefs  = e107::pref('hugerte');
+					$stored = trim((string) varset($prefs['ai_api_key'], ''));
+					if($stored !== '')
+					{
+						$new_data['ai_api_key'] = $stored;
+					}
+					else
+					{
+						// Nothing stored, mask posted anyway: leave it empty.
+						$new_data['ai_api_key'] = '';
+					}
+				}
+			}
+			return $new_data;
+		}
 	}
 
 
 	class hugerte_ui_form extends e_admin_form_ui
 	{
 
+		/**
+		 * Settings page render hook: swap the stored API key for the mask
+		 * in the rendered HTML, so no admin who can open this page can read
+		 * it (view-source included). The proxy (plugins/ai/ai.php) reads the
+		 * real key server-side only.
+		 */
+		public function getSettings()
+		{
+			$html = parent::getSettings();
+
+			$prefs = e107::pref('hugerte');
+			$key   = trim((string) varset($prefs['ai_api_key'], ''));
+
+			if($key !== '')
+			{
+				// Cover both a raw and an HTML-escaped value attribute.
+				$html = str_replace(
+					array($key, htmlspecialchars($key, ENT_QUOTES)),
+					hugerte_ui::API_KEY_MASK,
+					$html
+				);
+			}
+
+			return $html;
+		}
 	}
 
 

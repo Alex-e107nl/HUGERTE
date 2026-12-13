@@ -26,5 +26,5 @@ return [
     'HUGERTE_ALAN_15' => "AI system prompt",
     'HUGERTE_ALAN_16' => "Sent with every conversation to steer the assistant.",
     'HUGERTE_ALAN_17' => "AI API key (optional)",
-    'HUGERTE_ALAN_18' => "Sent as a Bearer token with every request to the AI server. Leave empty for local servers without authentication (Ollama, LM Studio without a key). Required for subscription APIs (OpenAI, OpenRouter, etc.). The key stays on this server and is never sent to the browser.",
+    'HUGERTE_ALAN_18' => "Sent as a Bearer token with every request to the AI server. Leave empty for local servers without authentication (Ollama, LM Studio without a key). Required for subscription APIs (OpenAI, OpenRouter, etc.). For security the stored key is masked on this page and is never displayed to anyone - it stays on this server and is never sent to the browser. Clear the field to remove the key, or type a new one to replace it.",
 ];

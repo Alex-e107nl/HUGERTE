@@ -26,5 +26,5 @@ return [
     'HUGERTE_ALAN_15' => "AI system prompt",
     'HUGERTE_ALAN_16' => "Wordt bij elk gesprek meegezonden om de assistent te sturen.",
     'HUGERTE_ALAN_17' => "AI API-sleutel (optioneel)",
-    'HUGERTE_ALAN_18' => "Wordt als Bearer-token meegestuurd naar de AI-server. Leeg laten voor lokale servers zonder authenticatie (Ollama, LM Studio zonder key). Verplicht voor abonnements-API's (OpenAI, OpenRouter, enzovoort). De sleutel blijft op deze server en wordt nooit naar de browser gestuurd.",
+    'HUGERTE_ALAN_18' => "Wordt als Bearer-token meegestuurd naar de AI-server. Leeg laten voor lokale servers zonder authenticatie (Ollama, LM Studio zonder key). Verplicht voor abonnements-API's (OpenAI, OpenRouter, enzovoort). Om de sleutel te beschermen wordt de opgeslagen waarde op deze pagina gemaskeerd en wordt die aan niemand getoond - hij blijft op deze server en wordt nooit naar de browser gestuurd. Wis het veld om de sleutel te verwijderen, of typ een nieuwe om te vervangen.",
 ];
