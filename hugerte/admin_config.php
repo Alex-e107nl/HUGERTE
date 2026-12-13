@@ -71,6 +71,7 @@ $result = e107::lan('hugerte', true);
 			'ai_model'              => array('title' => HUGERTE_ALAN_13, 'type'=>'text',     'data' => 'str','help'=> HUGERTE_ALAN_14),
 			'ai_api_key'            => array('title' => HUGERTE_ALAN_17, 'type'=>'text',     'data' => 'str','help'=> HUGERTE_ALAN_18),
 			'ai_system'             => array('title' => HUGERTE_ALAN_15, 'type'=>'textarea', 'data' => 'str','help'=> HUGERTE_ALAN_16),
+			'download_enabled'      => array('title' => HUGERTE_ALAN_19, 'type'=>'boolean',  'data' => 'int','help'=> HUGERTE_ALAN_20),
 		);
 
 

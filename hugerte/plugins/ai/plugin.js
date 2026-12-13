@@ -62,7 +62,13 @@
 		'.tox .hugerte-ai__status{font-size:12px;color:#666;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
 		'.tox .hugerte-ai__close{border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:#666;padding:0 4px;}',
 		'.tox .hugerte-ai__models{padding:8px 10px 0;}',
-		'.tox .hugerte-ai__select{width:100%;font-size:13px;}',
+		// Model dropdown: custom chevron (the skin reset kills the native
+		// arrow), roomy padding, vertically centred label text.
+		'.tox .hugerte-ai__select{width:100%;font-size:13px;line-height:1.4;box-sizing:border-box;',
+		'padding:6px 30px 6px 10px;border-radius:6px;cursor:pointer;',
+		'appearance:none;-webkit-appearance:none;-moz-appearance:none;',
+		'background-image:url(\'data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"%3E%3Cpath d="M1 1l4 4 4-4" fill="none" stroke="%23666" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E\');',
+		'background-repeat:no-repeat;background-position:right 10px center;background-size:10px 6px;}',
 		'.tox .hugerte-ai__offline{display:none;margin:8px 10px 0;padding:8px;font-size:12px;background:#fdecec;color:#a33;',
 		'border:1px solid #f5c2c2;border-radius:4px;}',
 		'.tox .hugerte-ai__retry{margin-left:8px;border-radius:6px;}',
@@ -76,13 +82,14 @@
 		'.tox .hugerte-ai__actions{margin-top:6px;display:flex;gap:6px;}',
 		'.tox .hugerte-ai__actions button{font-size:11px;padding:2px 8px;cursor:pointer;border-radius:6px;}',
 		'.tox .hugerte-ai__input{padding:8px 10px 0;}',
-		'.tox .hugerte-ai__text{width:100%;box-sizing:border-box;resize:none;min-height:60px;font-family:inherit;font-size:13px;}',
+		'.tox .hugerte-ai__text{width:100%;box-sizing:border-box;resize:none;min-height:60px;font-family:inherit;font-size:13px;padding:8px 10px;border-radius:6px;}',
 		'.tox .hugerte-ai__btns{display:flex;justify-content:space-between;gap:6px;margin-top:6px;margin-bottom:6px;}',
 		'.tox .hugerte-ai__btns button{cursor:pointer;padding:5px 12px;font-size:13px;border-radius:6px;}',
 		// Explicit input/button colors: the skin reset strips background and
 		// border from every element inside the editor, so each theme must
 		// set them itself or the fields become invisible (day mode).
-		'.tox .hugerte-ai__select,.tox .hugerte-ai__text{background:#fff;color:#222;border:1px solid #bbb;}',
+		// background-COLOR (not the shorthand) so the select's chevron image survives.
+		'.tox .hugerte-ai__select,.tox .hugerte-ai__text{background-color:#fff;color:#222;border:1px solid #bbb;}',
 		'.tox .hugerte-ai__btns button,.tox .hugerte-ai__retry{background:#f2f2f2;color:#222;border:1px solid #bbb;}',
 		/* night */
 		'.tox .hugerte-ai--dark{background:#1e2126;color:#ddd;border-left-color:#3a3f47;box-shadow:-4px 0 12px rgba(0,0,0,.5);}',
@@ -94,7 +101,9 @@
 		'.tox .hugerte-ai--dark .hugerte-ai__bubble--ai{background:#2a2e34;}',
 		'.tox .hugerte-ai--dark .hugerte-ai__thinking{color:#888;}',
 		'.tox .hugerte-ai--dark .hugerte-ai__error{color:#e8a0a0;}',
-		'.tox .hugerte-ai--dark select,.tox .hugerte-ai--dark textarea{background:#16181c;color:#ddd;border:1px solid #3a3f47;}',
+		'.tox .hugerte-ai--dark select,.tox .hugerte-ai--dark textarea{background-color:#16181c;color:#ddd;border:1px solid #3a3f47;}',
+		// lighter chevron on the dark dropdown
+		'.tox .hugerte-ai--dark .hugerte-ai__select{background-image:url(\'data:image/svg+xml;charset=utf-8,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 6"%3E%3Cpath d="M1 1l4 4 4-4" fill="none" stroke="%23999" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/%3E%3C/svg%3E\');}',
 		'.tox .hugerte-ai--dark .hugerte-ai__btns button,.tox .hugerte-ai--dark .hugerte-ai__retry{background:#2a2e34;color:#ddd;border:1px solid #3a3f47;}'
 	].join('');
 

@@ -91,7 +91,7 @@
 				'border-radius:6px;cursor:pointer;padding:2px 10px;}',
 			'.tox .hugerte-dl__list{flex:1;min-height:0;overflow-y:auto;padding:6px 12px 12px;}',
 			'.tox .hugerte-dl__cat{margin:10px 0 4px;font-weight:bold;color:#444;}',
-			'.tox .hugerte-dl__cat--sub{margin-left:14px;font-weight:normal;color:#666;}',
+			'.tox .hugerte-dl__cat--sub{font-weight:normal;color:#666;}',
 			'.tox .hugerte-dl__file{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;',
 				'margin:2px 0;padding:6px 10px;background:#f7f7f7;color:#222;border:1px solid #ddd;border-radius:6px;',
 				'cursor:pointer;text-align:left;font-size:13px;}',
@@ -238,7 +238,6 @@
 
 				var h = document.createElement('div');
 				h.className = 'hugerte-dl__cat' + (depth(cat) ? ' hugerte-dl__cat--sub' : '');
-				if (depth(cat)) { h.style.marginLeft = (14 * depth(cat)) + 'px'; }
 				h.textContent = cat.name;
 				elList.appendChild(h);
 

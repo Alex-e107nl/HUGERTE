@@ -24,6 +24,30 @@ class wysiwyg
 		return check_class(e107::getPref('post_html', e_UC_NOBODY)) || getperms('P');
 	}
 
+
+	/**
+	 * Remove one button name from a toolbar string, token-wise, so the rest
+	 * of the toolbar - including its "|" groupings - stays intact. Used by
+	 * the AI / download master switches to strip a template-declared button
+	 * when the feature is disabled.
+	 *
+	 * @param string $toolbar
+	 * @param string $name button name, e.g. 'hugerte-ai'
+	 * @return string
+	 */
+	protected function stripToolbarButton($toolbar, $name)
+	{
+		$groups = array_map(function($group) use ($name){
+			$items = array_filter(explode(' ', $group), function($item){ return trim($item) !== ''; });
+			$items = array_filter($items, function($item) use ($name){ return trim($item) !== $name; });
+			return implode(' ', $items);
+		}, explode('|', $toolbar));
+
+		$groups = array_filter($groups, function($group){ return trim($group) !== ''; });
+
+		return implode(' | ', $groups);
+	}
+
 	function renderConfig($config='')
 	{
 		$this->getConfig($config);
@@ -54,12 +78,17 @@ class wysiwyg
 		}
 
 		// Download picker: same-origin endpoint that serves the class-filtered
-		// list of download files (plugins/download/files.php). Always emitted;
-		// whether the button shows is decided by the template
+		// list of download files (plugins/download/files.php). Emitted only
+		// when the feature is enabled in the admin settings (master switch);
+		// whether the button shows at all is decided by the template
 		// (<external_plugins>download</external_plugins> + hugerte-download).
-		$text .= "window.__hugerte_download = " . json_encode(array(
-			'api' => e_PLUGIN_ABS.'hugerte/plugins/download/files.php',
-		)) . ";\n\n";
+		$dlPref = e107::pref('hugerte');
+		if(!empty(varset($dlPref['download_enabled'], 1)))
+		{
+			$text .= "window.__hugerte_download = " . json_encode(array(
+				'api' => e_PLUGIN_ABS.'hugerte/plugins/download/files.php',
+			)) . ";\n\n";
+		}
 
 		$text .= "hugerte.init({\n";
 
@@ -365,8 +394,31 @@ class wysiwyg
 
 		if(!$aiEnabled && isset($ret['toolbar']) && is_string($ret['toolbar']) && strpos($ret['toolbar'], 'hugerte-ai') !== false)
 		{
-			$parts = array_filter(array_map('trim', explode('|', $ret['toolbar'])), function($p){ return $p !== 'hugerte-ai'; });
-			$ret['toolbar'] = implode(' | ', $parts);
+			$ret['toolbar'] = $this->stripToolbarButton($ret['toolbar'], 'hugerte-ai');
+		}
+
+		// Download picker: same master-switch pattern as the AI assistant.
+		// Templates declare it ('download' external plugin + hugerte-download
+		// toolbar button); the pref switches it off globally - then both are
+		// stripped, so the plugin JS is not even downloaded.
+		$downloadEnabled = !empty(varset($tPref['download_enabled'], 1));
+
+		if(!$downloadEnabled && isset($ret['external_plugins']))
+		{
+			$exts = array();
+			foreach(explode(' ', $ret['external_plugins']) as $ext)
+			{
+				if($ext !== '' && $ext !== 'download')
+				{
+					$exts[] = $ext;
+				}
+			}
+			$ret['external_plugins'] = implode(' ', $exts);
+		}
+
+		if(!$downloadEnabled && isset($ret['toolbar']) && is_string($ret['toolbar']) && strpos($ret['toolbar'], 'hugerte-download') !== false)
+		{
+			$ret['toolbar'] = $this->stripToolbarButton($ret['toolbar'], 'hugerte-download');
 		}
 
 		$ret['autosave_ask_before_unload'] = true;

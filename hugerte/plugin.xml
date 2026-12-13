@@ -22,5 +22,6 @@
         <pref name="ai_model"></pref>
         <pref name="ai_api_key"></pref>
         <pref name="ai_system">Je bent een hulpvolle schrijvingsassistent. Antwoord in dezelfde taal als de vraag van de gebruiker.</pref>
+        <pref name="download_enabled">1</pref>
     </pluginPrefs>
 </e107Plugin>
