@@ -57,7 +57,7 @@ class e107HugerteDownloadFiles
 
 		if(!e107::isInstalled('download'))
 		{
-			$this->fail('Download plugin niet actief', 404);
+			$this->fail('Download plugin not active', 404);
 		}
 
 		$categories = $this->getCategories();

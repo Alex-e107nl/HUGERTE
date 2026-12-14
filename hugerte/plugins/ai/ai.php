@@ -141,7 +141,7 @@ class e107HugerteAi
 
 		if($body === false)
 		{
-			$this->fail('AI-server niet bereikbaar (' . $err . ')', 502);
+			$this->fail('AI server unreachable (' . $err . ')', 502);
 		}
 
 		return array('code' => (int) $code, 'body' => $body);

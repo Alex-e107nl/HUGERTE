@@ -329,6 +329,8 @@ e107_plugins/hugerte/
 
 ## Changelog
 
+- **1.4.1** (2026-12-14) → Compatibility fix: admin language files rewritten from the master-branch array-return format to classic define() lines. The e107 2.3.x releases include plugin admin language files but ignore any returned array, which left every HUGERTE_ALAN_* constant undefined and crashed the settings page with a fatal error on v2.3.13/v2.3.14. The define() format works on 2.3.x and on master.
+
 - **1.4** (2026-12-12) → Download picker: new download toolbar button opens a dialog listing the download categories and files of the e107 download plugin that the current visitor may download (class-filtered server-side, plugins/download/files.php). Clicking a file inserts a link to the official /download/get/<id>/<sef> request URL labelled with the plain file name - all download access checks, limits and counters still run at click time, so inserted links can never bypass permissions. Enabled per template (admin + main admin by default) via <external_plugins>download</external_plugins> + hugerte-download in the toolbar. A new Download picker pref (on by default) switches the button off globally, stripping it from every template. The AI API key is now masked on the settings page - it is never rendered to the browser (posted mask = keep, empty = remove). Format menu icons fixed for the TinyMCE 7 icon pack names (strike-through, sourcecode, align-*); removed empty icon placeholders that rendered the fallback icon.
 
 - **1.3** (2026-12-11) → AI assistant: new "AI" toolbar button opens a chat
