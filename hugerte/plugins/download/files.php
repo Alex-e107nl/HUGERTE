@@ -93,17 +93,17 @@ class e107HugerteDownloadFiles
 	 */
 	protected function getCategories()
 	{
-		$rows = e107::getDb()->createQueryBuilder()
-			->select('*')
-			->from('download_category')
-			->orderBy('download_category_order')
-			->addOrderBy('download_category_name')
-			->fetchAll();
+		// Long-stable DB API (db_Select_gen + db_Fetch): works on every
+		// e107 2.x version. createQueryBuilder() is NOT safe to use here -
+		// it proved incompatible with some 2.3.x release combinations.
+		$db  = e107::getDb();
+		$sql = 'SELECT * FROM #download_category';
+		$sql .= ' ORDER BY download_category_order, download_category_name';
 
 		$cats = array();
-		if(is_array($rows))
+		if($db->db_Select_gen($sql))
 		{
-			foreach($rows as $row)
+			while($row = $db->db_Fetch())
 			{
 				// Same check as download::loadCategories().
 				if(check_class(varset($row['download_category_class'], 0)))
@@ -140,17 +140,15 @@ class e107HugerteDownloadFiles
 			$allowed[$c['id']] = true;
 		}
 
-		$rows = e107::getDb()->createQueryBuilder()
-			->select('*')
-			->from('download')
-			->where('download_active', '>', 0)
-			->orderBy('download_name')
-			->fetchAll();
+		$db  = e107::getDb();
+		$sql = 'SELECT * FROM #download';
+		$sql .= ' WHERE download_active > 0';
+		$sql .= ' ORDER BY download_name';
 
 		$files = array();
-		if(is_array($rows))
+		if($db->db_Select_gen($sql))
 		{
-			foreach($rows as $row)
+			while($row = $db->db_Fetch())
 			{
 				$catId = (int) $row['download_category'];
 
